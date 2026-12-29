@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# 测试与覆盖率
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 本地数据与输出（避免把行情数据或结果提交进仓库）
+# data/ 下只保留仓库自带的示例与模板，其余 CSV 一律不提交
+data/local/
+data/*.csv
+!data/sample_watchlist.csv
+!data/template.csv
+!data/panel_demo.csv
+!data/panel_template.csv
+out/
+*.xlsx
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,7 @@
+# 本项目只使用 Python 标准库（csv / json / argparse / dataclasses / unittest），
+# 不需要安装任何第三方包。
+#
+# 需要 Python 3.9 及以上版本。
+#
+# 以后如果要接入行情数据，可以考虑在下面加：
+# akshare>=1.12
