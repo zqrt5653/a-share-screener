@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 先读规则文档
+    url: https://github.com/zqrt5653/a-share-screener/blob/main/docs/rules.md
+    about: 每条阈值的取舍和常见误解都写在这里，很多问题看完就有了答案
+  - name: 数据怎么导出
+    url: https://github.com/zqrt5653/a-share-screener/blob/main/docs/data-format.md
+    about: 东财/同花顺的导出步骤、字段要求与 6 个常见坑
+  - name: 常见问题
+    url: https://github.com/zqrt5653/a-share-screener/blob/main/docs/faq.md
+    about: 能不能自动下单、阈值怎么调、回测结果怎么读

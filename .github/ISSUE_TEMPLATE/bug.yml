@@ -1,0 +1,54 @@
+name: 报告一个问题
+description: 脚本跑出预期之外的结果，或者直接报错
+title: "[问题] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量把「输入 → 期望 → 实际」说清楚，比只写“不行”快十倍。
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 贴报错信息或实际输出，别只写“报错了”
+      placeholder: |
+        $ python src/backtest.py data/panel_demo.csv
+        Traceback (most recent call last):
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望的结果
+    validations:
+      required: true
+
+  - type: dropdown
+    id: data
+    attributes:
+      label: 用什么数据跑的
+      options:
+        - 仓库自带的示例数据
+        - 自己导出的行情 CSV
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python 版本
+      placeholder: "3.11.4"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 没有把真实账号、密码、持仓截图贴进来
+          required: true

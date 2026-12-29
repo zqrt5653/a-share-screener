@@ -1,0 +1,32 @@
+name: 提个需求
+description: 想要新功能，或者觉得现有规则不合理
+title: "[需求] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你卡在哪里
+      description: 先讲场景，再讲方案
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你想到的做法（可选）
+    validations:
+      required: false
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 属于哪一类
+      options:
+        - 筛选规则调整
+        - 回测口径与指标
+        - 输入输出格式
+        - 数据接入
+        - 性能或易用性
+    validations:
+      required: true
