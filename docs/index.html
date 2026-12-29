@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a-share-screener · A 股尾盘选股初筛与回测</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6b6b6b;
+    --line: #e4e1da;
+    --accent: #b5451f;
+    --good: #1f7a4d;
+    --warn: #a86400;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 64px 24px 96px; }
+  header { margin-bottom: 40px; }
+  .kicker { color: var(--accent); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { font-size: 34px; line-height: 1.25; margin: 12px 0 16px; font-weight: 700; }
+  .lead { font-size: 17px; color: #333; margin: 0; }
+  .tags { margin: 24px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 13px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+  }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 26px; margin-bottom: 20px;
+  }
+  h2 { font-size: 19px; margin: 0 0 14px; }
+  h3 { font-size: 15px; margin: 18px 0 8px; color: var(--muted); font-weight: 600; }
+  p { margin: 0 0 12px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px; background: #f0eee8; border-radius: 4px; padding: 1px 5px;
+  }
+  pre {
+    background: #1d1d1f; color: #f2f0eb; border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .callout {
+    border-left: 3px solid var(--warn); background: #fdf7ea;
+    padding: 14px 16px; border-radius: 0 8px 8px 0; margin: 16px 0 0;
+  }
+  .callout strong { color: var(--warn); }
+  .limits { margin: 0; padding-left: 20px; }
+  .limits li { margin-bottom: 8px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 32px; }
+  .bad { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">a-share-screener</div>
+    <h1>A 股尾盘选股初筛<br>加上历史回测</h1>
+    <p class="lead">按几条尾盘强势股的硬性条件筛股票、打分排序，再把规则放到历史日线上检验一遍——看看它到底有没有用。</p>
+    <div class="tags">
+      <span class="tag">纯标准库 · 零依赖</span>
+      <span class="tag">Python 3.9+</span>
+      <span class="tag">34 个单元测试</span>
+      <span class="tag">GitHub Actions 双版本矩阵</span>
+      <span class="tag">MIT</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>三件事，三条命令</h2>
+    <table>
+      <tr><th>想做什么</th><th>命令</th></tr>
+      <tr><td>看某一天的筛选结果</td><td><code>python src/screener.py data/sample_watchlist.csv</code></td></tr>
+      <tr><td>用真实导出的长表筛某一天</td><td><code>python src/screener.py --panel 导出.csv --date 2026-12-08</code></td></tr>
+      <tr><td>回测规则有没有用</td><td><code>python src/backtest.py 导出.csv --top 3</code></td></tr>
+    </table>
+    <p style="margin-top:14px;color:var(--muted);font-size:14px">数据不用你写代码抓：从东方财富或同花顺导出 CSV 即可，列名中英文都认，GBK/UTF-8 都行。</p>
+  </section>
+
+  <section>
+    <h2>回测是怎么算的</h2>
+    <p>每个交易日取全市场快照 → 按规则筛 → 取评分最高的前 3 只 → <strong>当日收盘买入、次日收盘卖出</strong>，扣双边成本 0.15%。再和"同期全市场等权"比。</p>
+    <h3>演示数据上的实际运行（虚构数据，4 只 × 45 天）</h3>
+    <table>
+      <tr><th>指标</th><th class="num">数值</th></tr>
+      <tr><td>回测区间</td><td class="num">40 个交易日，14 天有信号</td></tr>
+      <tr><td>成交笔数</td><td class="num">16</td></tr>
+      <tr><td>平均次日收益</td><td class="num">+0.56%</td></tr>
+      <tr><td>胜率</td><td class="num">62.50%</td></tr>
+      <tr><td>次日盘中最高（均值）</td><td class="num">+1.83%</td></tr>
+      <tr><td>累计净值</td><td class="num">1.0689</td></tr>
+      <tr><td>最大回撤</td><td class="num">-3.01%</td></tr>
+      <tr><td>同期全市场等权</td><td class="num bad">1.1398</td></tr>
+    </table>
+    <div class="callout">
+      <strong>先说结论：跑输大盘。</strong>净值 1.0689 对全市场 1.1398。演示数据是虚构的，所以这组数字只能证明回测流程能跑通，不能说明规则好坏——真实结论得拿你自己的数据跑。
+    </div>
+  </section>
+
+  <section>
+    <h2>筛选规则</h2>
+    <table>
+      <tr><th>条件</th><th>阈值</th><th>想排除的情况</th></tr>
+      <tr><td>当日涨幅</td><td>2% ~ 6%</td><td>没动量的、追不进的涨停</td></tr>
+      <tr><td>收盘 vs 开盘</td><td>收盘 &gt; 开盘</td><td>冲高回落的阴线</td></tr>
+      <tr><td>收盘距当日最高</td><td>≤ 0.5%</td><td>尾盘走弱、封不住</td></tr>
+      <tr><td>量比</td><td>≥ 1.5 倍</td><td>无量上涨</td></tr>
+      <tr><td>成交额</td><td>≥ 3 亿元</td><td>流动性太差</td></tr>
+      <tr><td>换手率</td><td>3% ~ 15%</td><td>没人气 / 情绪过热</td></tr>
+    </table>
+    <p style="margin-top:14px;color:var(--muted);font-size:14px">通过后按 100 分排序：涨幅位置 40 + 封板强度 30 + 放量程度 30。</p>
+  </section>
+
+  <section>
+    <h2>读结果前必须先看的局限</h2>
+    <ul class="limits">
+      <li><strong>没建模买不进</strong>：涨停板上的票实际买不到（规则已避开涨停，影响相对小）。</li>
+      <li><strong>没建模停牌与滑点</strong>：停牌股会被跳过，冲击成本没算，大资金尤其失真。</li>
+      <li><strong>T+1 只做一天</strong>：买次日卖，不管盘中波动，实际交易不会这么机械。</li>
+      <li><strong>ST 股 5% 涨跌幅没单独处理</strong>，涨停判定按 10% / 20% / 30% 三档。</li>
+      <li><strong>样本偏差</strong>：演示只有 4 只股票，任何胜率都不可信；真实回测请导全市场、至少一年。</li>
+      <li><strong>前视偏差已避免</strong>：量比只用当天及之前的成交量算，不用未来数据。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>真实数据怎么来</h2>
+    <p>东方财富：行情列表右键"导出全部数据"，或个股 K 线页导出；同花顺：K 线页右键"数据导出"，选日线 + 全部字段。导出的 Excel 另存为 CSV 即可直接读。</p>
+    <p>长表要求"每行 = 一只股票的一个交易日"，至少 6 个交易日（前 5 天算量比）。单位、编码、6 个常见坑都写在仓库的 <a href="https://github.com/zqrt5653/a-share-screener/blob/main/docs/data-format.md">docs/data-format.md</a>。</p>
+  </section>
+
+  <section>
+    <h2>它不是选股神器</h2>
+    <p>规则取自公开的短线讨论，没有经过统计检验；回测也没建模涨停买不进、停牌和滑点。这个仓库的定位是学习与二次开发的起点：把数据接入、筛选、回测三段拆干净，你换规则、换数据、换持仓假设都行。</p>
+    <p>仓库地址：<a href="https://github.com/zqrt5653/a-share-screener">github.com/zqrt5653/a-share-screener</a></p>
+  </section>
+
+  <footer>
+    zqrt5653 · 2026 · 由 GitHub Pages 托管 · 本项目不构成任何投资建议
+  </footer>
+</main>
+</body>
+</html>
